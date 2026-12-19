@@ -1,0 +1,23 @@
+[package]
+name = "fastcdc_nif"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+default = ["nif_version_2_15"]
+nif_version_2_15 = ["rustler/nif_version_2_15"]
+
+[dependencies]
+blake3 = "=1.8.9"
+fastcdc = "=5.0.0"
+rustler = { version = "=0.38.0", default-features = false }
+sha2 = "=0.11.3"
+
+# strip breaks dlopen on macOS 27 (mis-aligned LINKEDIT string pool)
+[profile.release]
+strip = false

@@ -1,13 +1,13 @@
 Code.require_file("../../cursor-probe/cursor.exs", __DIR__)
 
 # Fixtures come from the upstream Rust iterator, not from this wrapper:
-#   cd ../oracle && cargo run --release --locked -- golden > ../nif-probe/test/fixtures/golden-v2020.txt
+#   cd ../oracle && cargo run --release --locked -- golden > ../../test/fixtures/golden-v2020.txt
 # Needs no oracle binary at test time.
 defmodule M0ProbeGoldenTest do
   use ExUnit.Case
   import Bitwise
 
-  @fixture Path.join(__DIR__, "fixtures/golden-v2020.txt")
+  @fixture Path.join(__DIR__, "../../../test/fixtures/golden-v2020.txt")
 
   # Same xorshift64 as random_bytes in the oracle.
   defp input("random", n) do
