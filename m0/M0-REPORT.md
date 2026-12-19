@@ -1,6 +1,6 @@
 # FastCDC M0 — partial technical spike
 
-Date: 2026-12-19. Status: **in progress**; this report is not release validation.
+Date: 2026-12-19. Status: **closed as a spike**, superseded by the library in the project root (tests, `bench/README.md`, CI). This report is not release validation.
 
 ## Verified on this machine
 

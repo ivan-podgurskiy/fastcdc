@@ -93,7 +93,8 @@ defmodule FastCDC.Stream do
 
   # Raising from step/1 would make Stream.resource clean up the previous state.
   defp fail(state, error) do
-    {:current_stacktrace, stack} = Process.info(self(), :current_stacktrace)
+    # drop the Process.info frame
+    {:current_stacktrace, [_ | stack]} = Process.info(self(), :current_stacktrace)
     {:halt, %{state | failure: {:error, error, stack}}}
   end
 

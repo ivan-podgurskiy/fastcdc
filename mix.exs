@@ -14,7 +14,12 @@ defmodule FastCDC.MixProject do
       description: "Content-defined chunking (FastCDC v2020) for binaries, streams and files.",
       source_url: @source_url,
       package: package(),
-      docs: [main: "readme", extras: ["README.md", "CHANGELOG.md", "SECURITY.md"]]
+      docs: [
+        main: "readme",
+        extras:
+          ~w(README.md CHANGELOG.md SECURITY.md CONTRIBUTING.md LICENSE THIRD_PARTY_NOTICES.md) ++
+            [{"bench/README.md", filename: "benchmarks", title: "Benchmarks"}]
+      ]
     ]
   end
 
@@ -35,8 +40,8 @@ defmodule FastCDC.MixProject do
       licenses: ["MIT"],
       links: %{"GitHub" => @source_url},
       files: ~w(lib native/fastcdc_nif/src native/fastcdc_nif/Cargo.toml native/fastcdc_nif/Cargo.lock
-        native/fastcdc_nif/rust-toolchain.toml checksum-*.exs mix.exs README.md LICENSE
-        CHANGELOG.md SECURITY.md THIRD_PARTY_NOTICES.md)
+        native/fastcdc_nif/rust-toolchain.toml mix.exs README.md LICENSE
+        CHANGELOG.md SECURITY.md THIRD_PARTY_NOTICES.md) ++ Path.wildcard("checksum-*.exs")
     ]
   end
 end

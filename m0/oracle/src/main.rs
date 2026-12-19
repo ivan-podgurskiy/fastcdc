@@ -50,6 +50,15 @@ fn main() {
     let levels = [Normalization::Level0, Normalization::Level1, Normalization::Level2, Normalization::Level3];
     // `file min avg max level seed`: print the upstream iterator's chunks for that file.
     let args: Vec<String> = std::env::args().skip(1).collect();
+    // `bench file`: time the upstream iterator with the default profile, as a native baseline.
+    if let [mode, file] = args.as_slice() && mode == "bench" {
+        let data = std::fs::read(file).unwrap();
+        let p = Profile { min: 16384, avg: 65536, max: 262144, level: levels[1], seed: 0 };
+        let mut times: Vec<f64> = (0..9).map(|_| { let t = Instant::now(); std::hint::black_box(oracle(&data, p)); t.elapsed().as_secs_f64() }).collect();
+        times.sort_by(f64::total_cmp);
+        println!("{:.0}", data.len() as f64 / 1048576.0 / times[4]);
+        return;
+    }
     if args == ["golden"] {
         return golden(levels);
     }

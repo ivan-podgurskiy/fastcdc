@@ -8,3 +8,4 @@ priv/native/
 erl_crash.dump
 .DS_Store
 .env
+tmp/
