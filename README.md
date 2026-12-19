@@ -8,28 +8,16 @@
 Content-defined chunking (FastCDC v2020) for binaries, enumerables and files, through a small Rust NIF over
 the [`fastcdc`](https://crates.io/crates/fastcdc) crate 5.0.0.
 
-**Status: 0.1.0 is not released yet.** It is not on Hex and there are no published precompiled artifacts.
-
 ## Installation
 
-Until the release, use a Git dependency and build from source (needs Rust 1.96.1):
-
-```elixir
-{:fastcdc, github: "ivan-podgurskiy/fastcdc"},
-{:rustler, "~> 0.38.0"}
-```
-
-A `-dev` version is always built from source.
-
-After release, the normal install downloads a precompiled library and checks it against a checksum file. No
-Rust is needed:
+The install downloads a precompiled library and checks it against a checksum file. No Rust is needed:
 
 ```elixir
 {:fastcdc, "~> 0.1.0"}
 ```
 
-To build from source instead, add Rustler to your own project (it is optional for `fastcdc`, so it is not
-pulled in for you), then set `FASTCDC_BUILD=1` and recompile:
+To build from source instead (needs Rust 1.96.1), add Rustler to your own project, because it is an
+optional dependency of `fastcdc`, then set `FASTCDC_BUILD=1` and recompile:
 
 ```elixir
 {:fastcdc, "~> 0.1.0"},
@@ -62,7 +50,7 @@ FastCDC.file_stream("large.bin", hash: :blake3)
 File.stream!("large.bin", 65_536) |> FastCDC.stream(return: :metadata) |> Enum.to_list()
 ```
 
-`MyStore` is your code. A runnable manifest example is in [`examples/dedup_manifest.exs`](examples/dedup_manifest.exs).
+`MyStore` is your code. A runnable manifest example is in [`examples/dedup_manifest.exs`](https://github.com/ivan-podgurskiy/fastcdc/blob/v0.1.0/examples/dedup_manifest.exs).
 
 ## Why?
 

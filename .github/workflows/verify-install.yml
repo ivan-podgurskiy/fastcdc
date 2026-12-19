@@ -1,6 +1,6 @@
 name: Verify install
 
-# Run by hand after the release assets are public and checksum-Elixir.checksum.exs is in the package.
+# Run by hand after the release assets are public and checksum-Elixir.FastCDC.Native.exs is in the package.
 # Installs the published Hex package into a clean project with no Rust on the PATH and calls the API.
 on:
   workflow_dispatch:

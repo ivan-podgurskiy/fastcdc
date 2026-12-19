@@ -1,7 +1,7 @@
 defmodule FastCDC.MixProject do
   use Mix.Project
 
-  @version "0.1.0-dev"
+  @version "0.1.0"
   @source_url "https://github.com/ivan-podgurskiy/fastcdc"
 
   def project do
@@ -16,6 +16,7 @@ defmodule FastCDC.MixProject do
       package: package(),
       docs: [
         main: "readme",
+        source_ref: "v#{@version}",
         extras:
           ~w(README.md CHANGELOG.md SECURITY.md CONTRIBUTING.md LICENSE THIRD_PARTY_NOTICES.md) ++
             [{"bench/README.md", filename: "benchmarks", title: "Benchmarks"}]

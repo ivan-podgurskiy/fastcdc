@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-19)
 
 - `FastCDC.profile/1`, `chunk/2`, `stream/2`, `file_stream/2`.
 - Profile `fastcdc-v2020-rs/1` over `fastcdc` 5.0.0.
