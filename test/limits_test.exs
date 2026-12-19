@@ -5,13 +5,13 @@ defmodule FastCDC.LimitsTest do
   @smallest [min_size: 64, avg_size: 256, max_size: 1024, normalization: 3, seed: 1]
   @largest [min_size: 1_048_576, avg_size: 4_194_304, max_size: 16_777_216]
 
-  test "extreme profiles reassemble the input" do
+  test "extreme profiles reassemble the input bytes" do
     block = :binary.copy(<<0, 1, 2, 3, 4, 5, 6, 7>>, 1_048_576)
     data = block <> block <> block
 
     for opts <- [@smallest, @largest] do
-      stream = FastCDC.stream([block, block, block], opts ++ [max_fragment_bytes: 16_777_216])
-      assert Enum.reduce(stream, 0, &(&2 + &1.length)) == byte_size(data)
+      stream = FastCDC.stream([block, block, block], opts ++ [max_fragment_bytes: 16_777_216, return: :data])
+      assert stream |> Enum.map(& &1.data) |> IO.iodata_to_binary() == data
     end
   end
 
@@ -41,7 +41,12 @@ defmodule FastCDC.LimitsTest do
   test "seeded and unseeded profiles give different boundaries" do
     :rand.seed(:exsss, {9, 9, 9})
     data = :rand.bytes(100_000)
-    lengths = fn seed -> FastCDC.chunk(data, (@smallest ++ []) |> Keyword.put(:seed, seed)) end
-    refute lengths.(0) == lengths.(1)
+
+    boundaries = fn seed ->
+      {:ok, chunks} = FastCDC.chunk(data, Keyword.put(@smallest, :seed, seed))
+      Enum.map(chunks, &{&1.offset, &1.length})
+    end
+
+    refute boundaries.(0) == boundaries.(1)
   end
 end

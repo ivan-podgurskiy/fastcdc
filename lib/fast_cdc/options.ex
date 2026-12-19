@@ -27,13 +27,19 @@ defmodule FastCDC.Options do
     if Keyword.keyword?(opts) do
       keys = Keyword.keys(opts)
 
-      cond do
-        unknown = Enum.find(keys, &(&1 not in allowed)) -> invalid(unknown)
-        keys != Enum.uniq(keys) -> invalid(hd(keys -- Enum.uniq(keys)))
-        true -> :ok
+      case Enum.reject(keys, &(&1 in allowed)) do
+        [unknown | _] -> invalid(unknown)
+        [] -> check_duplicates(keys)
       end
     else
       invalid(:options)
+    end
+  end
+
+  defp check_duplicates(keys) do
+    case keys -- Enum.uniq(keys) do
+      [] -> :ok
+      [dup | _] -> invalid(dup)
     end
   end
 

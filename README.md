@@ -14,8 +14,26 @@ Until the release, use a Git dependency and build from source (needs Rust 1.96.1
 {:rustler, "~> 0.38.0"}
 ```
 
-A `-dev` version is always built from source. After release, precompiled libraries are downloaded and checked
-against checksums; set `FASTCDC_BUILD=1` to build from source instead.
+A `-dev` version is always built from source.
+
+After release, the normal install downloads a precompiled library and checks it against a checksum file. No
+Rust is needed:
+
+```elixir
+{:fastcdc, "~> 0.1.0"}
+```
+
+To build from source instead, add Rustler to your own project (it is optional for `fastcdc`, so it is not
+pulled in for you), then set `FASTCDC_BUILD=1` and recompile:
+
+```elixir
+{:fastcdc, "~> 0.1.0"},
+{:rustler, "~> 0.38.0"}
+```
+
+```bash
+FASTCDC_BUILD=1 mix deps.compile fastcdc --force
+```
 
 | requirement | value |
 |---|---|

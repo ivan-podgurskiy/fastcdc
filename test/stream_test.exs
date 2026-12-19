@@ -163,6 +163,19 @@ defmodule FastCDC.StreamTest do
     assert Enum.take(FastCDC.file_stream(path, @small), 1) == Enum.take(expected, 1)
   end
 
+  @tag :tmp_dir
+  test "early halt releases the file descriptor", %{tmp_dir: dir} do
+    if File.dir?("/dev/fd") do
+      path = Path.join(dir, "input.bin")
+      File.write!(path, data(100_000))
+      open_fds = fn -> length(File.ls!("/dev/fd")) end
+
+      before = open_fds.()
+      for _ <- 1..300, do: Enum.take(FastCDC.file_stream(path, @small), 1)
+      assert open_fds.() - before < 5
+    end
+  end
+
   test "file_stream validates options first and keeps File semantics" do
     assert_raise Error, fn -> FastCDC.file_stream(123, unknown: 1) end
 

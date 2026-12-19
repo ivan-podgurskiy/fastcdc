@@ -127,6 +127,15 @@ defmodule FastCDCTest do
     end
   end
 
+  test "nil and false option keys are rejected as unknown" do
+    for key <- [nil, false], opts <- [[{key, 1}], [{key, 1}, {:foo, 42}], [{:foo, 1}, {key, 1}]] do
+      assert code(FastCDC.profile(opts)) == :invalid_options, inspect(opts)
+      assert code(FastCDC.chunk("a", opts)) == :invalid_options, inspect(opts)
+      assert %Error{code: :invalid_options} = assert_raise(Error, fn -> FastCDC.stream([], opts) end)
+      assert %Error{code: :invalid_options} = assert_raise(Error, fn -> FastCDC.file_stream("x", opts) end)
+    end
+  end
+
   test "errors have readable messages and never carry input" do
     {:error, error} = FastCDC.chunk("secret", max_input_bytes: 1)
     assert Exception.message(error) =~ "input_too_large"

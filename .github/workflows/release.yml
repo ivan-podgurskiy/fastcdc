@@ -27,6 +27,13 @@ jobs:
       - name: Install Rust target
         working-directory: native/fastcdc_nif
         run: rustup target add ${{ matrix.target }}
+      - name: Toolchain and lockfile check
+        working-directory: native/fastcdc_nif
+        run: |
+          rustc --version
+          cargo --version
+          cargo metadata --locked --format-version 1 > /dev/null
+          git diff --exit-code -- Cargo.lock
       - name: Build
         id: build
         uses: philss/rustler-precompiled-action@v1.1.4
@@ -37,6 +44,8 @@ jobs:
           target: ${{ matrix.target }}
           nif-version: "2.15"
           use-cross: ${{ matrix.cross && 'true' || '' }}
+      - name: Lockfile unchanged after build
+        run: git diff --exit-code -- native/fastcdc_nif/Cargo.lock
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.build.outputs.file-name }}
