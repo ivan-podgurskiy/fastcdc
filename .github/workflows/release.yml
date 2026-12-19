@@ -55,3 +55,52 @@ jobs:
         with:
           draft: true
           files: ${{ steps.build.outputs.file-path }}
+
+  # Golden fixtures and the whole suite against the artifact just built, on hardware of that architecture.
+  # The version loses "-dev" here only, so RustlerPrecompiled takes the artifact instead of building.
+  test-artifact:
+    name: test ${{ matrix.target }}
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-22.04-arm }
+          - { target: x86_64-apple-darwin, os: macos-15-intel }
+    env:
+      MIX_ENV: test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: "1.18"
+          otp-version: "27"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "*${{ matrix.target }}*"
+          merge-multiple: true
+          path: ${{ runner.temp }}/nifs
+      - name: Point RustlerPrecompiled at the artifact
+        env:
+          NIFS: ${{ runner.temp }}/nifs
+        run: |
+          sed -i.bak 's/^\(  @version ".*\)-dev"/\1"/' mix.exs
+          # A -dev build carries "-dev" in the archive name and in the library inside it: repack without it.
+          built=$(ls "$NIFS"/*.tar.gz)
+          file=$(basename "$built" | sed 's/-dev-nif-/-nif-/')
+          mkdir "$NIFS/unpacked"
+          tar xzf "$built" -C "$NIFS/unpacked"
+          rm "$built"
+          lib=$(ls "$NIFS/unpacked")
+          [ "$lib" = "${file%.tar.gz}" ] || mv "$NIFS/unpacked/$lib" "$NIFS/unpacked/${file%.tar.gz}"
+          tar czf "$NIFS/$file" -C "$NIFS/unpacked" "${file%.tar.gz}"
+          sum=$( (sha256sum "$NIFS/$file" 2>/dev/null || shasum -a 256 "$NIFS/$file") | cut -d' ' -f1)
+          echo "%{\"$file\" => \"sha256:$sum\"}" > checksum-Elixir.FastCDC.Native.exs
+          echo "RUSTLER_PRECOMPILED_GLOBAL_CACHE_PATH=$NIFS" >> "$GITHUB_ENV"
+      - name: Remove Rust
+        run: |
+          rm -rf "$HOME/.cargo" "$HOME/.rustup"
+          ! command -v cargo
+      - run: mix deps.get
+      - run: mix test
