@@ -1,0 +1,17 @@
+[package]
+name = "m0_probe"
+version = "0.0.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+fastcdc = "=5.0.0"
+rustler = "=0.38.0"
+sha2 = "=0.11.3"
+blake3 = "=1.8.9"
+
+# strip breaks dlopen on macOS 27 (mis-aligned LINKEDIT string pool)
+[profile.release]
+strip = false
