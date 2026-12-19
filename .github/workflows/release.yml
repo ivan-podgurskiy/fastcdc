@@ -36,7 +36,7 @@ jobs:
           project-dir: native/fastcdc_nif
           target: ${{ matrix.target }}
           nif-version: "2.15"
-          use-cross: ${{ matrix.cross || false }}
+          use-cross: ${{ matrix.cross && 'true' || '' }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.build.outputs.file-name }}

@@ -71,14 +71,7 @@ defmodule FastCDC do
   @spec file_stream(Path.t(), keyword()) :: Enumerable.t()
   def file_stream(path, opts \\ []) do
     config = parse!(opts, :file_stream)
-    FastCDC.Stream.run(open(path, config.read_size), config)
-  end
-
-  # The argument order of File.stream!/3 changed in Elixir 1.16.
-  if Version.match?(System.version(), ">= 1.16.0") do
-    defp open(path, read_size), do: File.stream!(path, read_size)
-  else
-    defp open(path, read_size), do: File.stream!(path, [], read_size)
+    FastCDC.Stream.run(File.stream!(path, config.read_size), config)
   end
 
   defp parse!(opts, kind) do

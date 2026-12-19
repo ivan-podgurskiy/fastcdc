@@ -8,7 +8,7 @@ defmodule FastCDC.MixProject do
     [
       app: :fastcdc,
       version: @version,
-      elixir: "~> 1.15",
+      elixir: "~> 1.16",
       deps: deps(),
       name: "FastCDC",
       description: "Content-defined chunking (FastCDC v2020) for binaries, streams and files.",

@@ -19,7 +19,7 @@ against checksums; set `FASTCDC_BUILD=1` to build from source instead.
 
 | requirement | value |
 |---|---|
-| Elixir / OTP | Elixir 1.15+ / OTP 26+ (CI pairs: 1.15/26, 1.18/27, 1.19/28, 1.20/29) |
+| Elixir / OTP | Elixir 1.16+ / OTP 26+ (CI pairs: 1.16/26, 1.18/27, 1.19/28, 1.20/29) |
 | precompiled targets | `aarch64-apple-darwin`, `x86_64-apple-darwin`, `aarch64-unknown-linux-gnu`, `x86_64-unknown-linux-gnu` |
 | NIF version | 2.15 |
 
