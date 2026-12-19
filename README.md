@@ -1,5 +1,10 @@
 # FastCDC for Elixir
 
+[![CI](https://github.com/ivan-podgurskiy/fastcdc/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-podgurskiy/fastcdc/actions/workflows/ci.yml)
+[![Hex.pm](https://img.shields.io/hexpm/v/fastcdc.svg)](https://hex.pm/packages/fastcdc)
+[![HexDocs](https://img.shields.io/badge/hex-docs-blue.svg)](https://hexdocs.pm/fastcdc)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Content-defined chunking (FastCDC v2020) for binaries, enumerables and files, through a small Rust NIF over
 the [`fastcdc`](https://crates.io/crates/fastcdc) crate 5.0.0.
 
@@ -43,7 +48,7 @@ FASTCDC_BUILD=1 mix deps.compile fastcdc --force
 
 Linux musl and Windows are not supported yet.
 
-## Usage
+## Quick start
 
 ```elixir
 # A binary already in memory: metadata only by default.
@@ -58,6 +63,13 @@ File.stream!("large.bin", 65_536) |> FastCDC.stream(return: :metadata) |> Enum.t
 ```
 
 `MyStore` is your code. A runnable manifest example is in [`examples/dedup_manifest.exs`](examples/dedup_manifest.exs).
+
+## Why?
+
+Fixed-size blocks shift after a single inserted byte, so almost nothing after it deduplicates. Content-defined
+boundaries move with the content. In the [benchmark](bench/README.md), 98.5% of a 16 MiB input was reused after
+an insert, against 29.3% with fixed blocks. This library adds lazy streaming with bounded memory and optional
+SHA-256 or BLAKE3 digests on top of the Rust `fastcdc` crate.
 
 ## Profiles and compatibility
 
