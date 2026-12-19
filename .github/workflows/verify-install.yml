@@ -22,8 +22,15 @@ jobs:
         with:
           otp-version: "27"
           elixir-version: "1.18"
-      - name: Remove Rust
-        run: rm -rf "$HOME/.cargo" "$HOME/.rustup"; ! command -v cargo
+      - name: Block Rust
+        run: |
+          # Runners ship Rust in several places, so shadow it: any build attempt fails loudly.
+          mkdir "$RUNNER_TEMP/no-rust"
+          for tool in cargo rustc rustup; do
+            printf '#!/bin/sh\necho "%s must not run here" >&2\nexit 97\n' "$tool" > "$RUNNER_TEMP/no-rust/$tool"
+            chmod +x "$RUNNER_TEMP/no-rust/$tool"
+          done
+          echo "$RUNNER_TEMP/no-rust" >> "$GITHUB_PATH"
       - name: Clean project
         run: |
           mix new probe && cd probe

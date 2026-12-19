@@ -98,9 +98,14 @@ jobs:
           sum=$( (sha256sum "$NIFS/$file" 2>/dev/null || shasum -a 256 "$NIFS/$file") | cut -d' ' -f1)
           echo "%{\"$file\" => \"sha256:$sum\"}" > checksum-Elixir.FastCDC.Native.exs
           echo "RUSTLER_PRECOMPILED_GLOBAL_CACHE_PATH=$NIFS" >> "$GITHUB_ENV"
-      - name: Remove Rust
+      - name: Block Rust
         run: |
-          rm -rf "$HOME/.cargo" "$HOME/.rustup"
-          ! command -v cargo
+          # Runners ship Rust in several places, so shadow it: any build attempt fails loudly.
+          mkdir "$RUNNER_TEMP/no-rust"
+          for tool in cargo rustc rustup; do
+            printf '#!/bin/sh\necho "%s must not run here" >&2\nexit 97\n' "$tool" > "$RUNNER_TEMP/no-rust/$tool"
+            chmod +x "$RUNNER_TEMP/no-rust/$tool"
+          done
+          echo "$RUNNER_TEMP/no-rust" >> "$GITHUB_PATH"
       - run: mix deps.get
       - run: mix test
